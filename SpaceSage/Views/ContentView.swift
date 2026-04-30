@@ -6,7 +6,9 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
-            if chat.messages.isEmpty {
+            if !settings.hasCompletedOnboarding {
+                OnboardingView()
+            } else if chat.messages.isEmpty {
                 BriefView(chat: chat)
             } else {
                 ChatView(chat: chat)
@@ -16,33 +18,32 @@ struct ContentView: View {
         .sheet(isPresented: $settings.showingSettings) {
             SettingsView()
         }
-        .onAppear {
-            if !settings.hasAPIKey { settings.showingSettings = true }
-        }
         .toolbar {
-            ToolbarItem(placement: .navigation) {
-                HStack(spacing: 8) {
-                    Image(systemName: "house.lodge.fill")
-                        .foregroundStyle(.tint)
-                    Text("SpaceSage").font(.headline)
+            if settings.hasCompletedOnboarding {
+                ToolbarItem(placement: .navigation) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "house.lodge.fill")
+                            .foregroundStyle(.tint)
+                        Text("SpaceSage").font(.headline)
+                    }
                 }
-            }
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    settings.showingSettings = true
-                } label: {
-                    Image(systemName: "gearshape")
-                }
-                .help("Settings")
-            }
-            if !chat.messages.isEmpty {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
-                        chat.reset()
+                        settings.showingSettings = true
                     } label: {
-                        Image(systemName: "plus.circle")
+                        Image(systemName: "gearshape")
                     }
-                    .help("New design session")
+                    .help("Settings")
+                }
+                if !chat.messages.isEmpty {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button {
+                            chat.reset()
+                        } label: {
+                            Image(systemName: "plus.circle")
+                        }
+                        .help("New design session")
+                    }
                 }
             }
         }

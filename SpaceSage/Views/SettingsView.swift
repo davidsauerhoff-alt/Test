@@ -17,7 +17,7 @@ struct SettingsView: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("Anthropic API key").font(.headline)
-                Text("Get one at console.anthropic.com → API Keys. The key is stored locally on your Mac in user defaults.")
+                Text("Get one at console.anthropic.com → API Keys. The key is stored securely in the macOS Keychain — never written to disk or sent anywhere except the Anthropic API.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 SecureField("sk-ant-…", text: $draftKey)
@@ -49,7 +49,7 @@ struct SettingsView: View {
     }
 
     private func save() {
-        settings.apiKey = draftKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        settings.saveAPIKey(draftKey)
         settings.stylePreference = draftStyle.trimmingCharacters(in: .whitespacesAndNewlines)
         dismiss()
     }

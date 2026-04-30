@@ -90,14 +90,16 @@ Files to add (path → group in Xcode):
 | `SpaceSage/App/AppSettings.swift`               | `App`         |
 | `SpaceSage/Models/ChatModels.swift`             | `Models`      |
 | `SpaceSage/Services/ClaudeService.swift`        | `Services`    |
+| `SpaceSage/Services/KeychainService.swift`      | `Services`    |
 | `SpaceSage/ViewModels/ChatViewModel.swift`      | `ViewModels`  |
 | `SpaceSage/Views/ContentView.swift`             | `Views`       |
+| `SpaceSage/Views/OnboardingView.swift`          | `Views`       |
 | `SpaceSage/Views/BriefView.swift`               | `Views`       |
 | `SpaceSage/Views/ChatView.swift`                | `Views`       |
 | `SpaceSage/Views/MessageBubbleView.swift`       | `Views`       |
 | `SpaceSage/Views/SettingsView.swift`            | `Views`       |
 
-After adding each file, Xcode should show 10 Swift files total under your five groups.
+After adding each file, Xcode should show 12 Swift files total under your five groups.
 
 ### 6. Allow outgoing network connections
 
@@ -114,15 +116,14 @@ Sandboxed Mac apps need permission to make network requests.
 
 Press the **▶ Run** button in the top-left of Xcode (or `⌘ + R`).
 
-The first build takes ~30 seconds. The SpaceSage window will open. Because no API key is set, the **Settings** sheet appears automatically.
+The first build takes ~30 seconds. The SpaceSage window opens into a built-in **first-run walkthrough** that walks you through:
 
-### 8. Add your API key
+1. A short welcome
+2. How to get an Anthropic API key (with a button that opens the console)
+3. Pasting the key (it's stored in the macOS Keychain — never written to disk)
+4. An optional style preference (e.g. *"warm woods, matte black hardware, calm and uncluttered"*)
 
-1. Paste your Anthropic API key (starts with `sk-ant-…`) into the field.
-2. Optionally fill in a default style preference (e.g. *"warm woods, matte black hardware, calm and uncluttered"*).
-3. Click **Done**.
-
-That's it — you're ready to design.
+After you finish the walkthrough, you're ready to design. You can change settings any time with `⌘,`.
 
 ---
 
@@ -141,6 +142,33 @@ That's it — you're ready to design.
 
 ---
 
+## Sharing the app with friends (no Xcode required for them)
+
+Once you've got SpaceSage running, you can hand a `.app` bundle to friends so they don't have to install Xcode. They'll still need their own Anthropic API key — accounts and credits are per-user, but the per-session cost is pennies.
+
+### Build a shareable .app
+
+1. In Xcode, choose your build scheme: top bar → **SpaceSage > My Mac**.
+2. Menu bar → **Product → Archive**. Wait ~30 seconds for the archive to build.
+3. The **Organizer** window opens with your archive selected.
+4. Click **Distribute App**.
+5. Choose **Custom**, click **Next**.
+6. Choose **Copy App**, click **Next**.
+7. Pick a folder to save to. Xcode produces a `SpaceSage.app` bundle inside.
+8. Right-click the folder → **Compress** to make a `.zip`. Send that to your friend.
+
+### What your friend does
+
+1. Unzip the file. Drag `SpaceSage.app` into `/Applications`.
+2. The first time they open it, macOS Gatekeeper will warn *"Apple cannot verify…"* — this is normal because it's not signed by a paid Apple Developer account. They should:
+   - **Right-click** the app → **Open** → click **Open** in the dialog.
+   - macOS remembers this choice. Future launches work normally with a double-click.
+3. The same first-run walkthrough appears. They sign up at console.anthropic.com, paste their own key, and go.
+
+If you later want a friction-free experience (no Gatekeeper warning, signed and notarized), that requires a paid Apple Developer Program membership ($99/year). Skip it for now — the right-click-Open trick is fine for a few users.
+
+---
+
 ## How it works (under the hood)
 
 - The Claude API has no official Swift SDK, so `ClaudeService.swift` calls `https://api.anthropic.com/v1/messages` directly with `URLSession.bytes(for:)`, parsing Server-Sent Events line-by-line.
@@ -154,7 +182,7 @@ That's it — you're ready to design.
 
 | Problem                                                         | Fix                                                                                                                   |
 |-----------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------|
-| `Add your Anthropic API key in Settings`                        | Open ⌘, → paste your key.                                                                                              |
+| `Add your Anthropic API key in Settings`                        | Finish the first-run walkthrough, or open ⌘, → paste your key.                                                          |
 | `HTTP 401`                                                      | Key is wrong or revoked. Generate a new one at console.anthropic.com.                                                  |
 | `HTTP 429`                                                      | Rate-limited. Wait a moment and retry, or top up credits.                                                              |
 | Network errors / nothing comes back                             | Check that **Outgoing Connections (Client)** is ticked under **Signing & Capabilities → App Sandbox**.                  |
